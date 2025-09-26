@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Campus Lost & Founder — Demo UI</title>
+  <style>
+    /* Simple modern responsive styling */
+    :root{
+      --bg:#f6f8fb; --card:#ffffff; --accent:#2563eb; --muted:#6b7280;
+      --success:#16a34a; --danger:#dc2626;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111}
+    header{background:linear-gradient(90deg, #fff, #f0f4ff);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav{display:flex;gap:8px;align-items:center}
+    nav button{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .container{max-width:1100px;margin:20px auto;padding:16px}
+    .grid{display:grid;grid-template-columns: 1fr 320px; gap:16px;}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(17,24,39,0.06)}
+    .section-title{font-size:16px;font-weight:600;margin-bottom:8px}
+    form{display:grid;gap:8px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"], input[type="email"], input[type="password"], select, textarea, input[type="date"], input[type="time"]{
+      padding:10px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px
+    }
+    textarea{min-height:70px;resize:vertical}
+    .row{display:flex;gap:8px}
+    .row > *{flex:1}
+    .btn{display:inline-block;padding:10px 12px;border-radius:8px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+    .btn.secondary{background:#e6eefc;color:var(--accent);border:1px solid rgba(37,99,235,0.12)}
+    .muted{color:var(--muted);font-size:13px}
+    .items-list{display:grid;gap:8px}
+    .item{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid #f0f2f7}
+    .thumb{width:72px;height:72px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .meta small{display:block;color:var(--muted)}
+    .notif{background:#fffbea;padding:10px;border-radius:8px;border:1px solid #fff3bf;color:#7c6b00}
+    .top-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .search{flex:1;min-width:160px}
+    .badge{font-size:12px;padding:4px 8px;border-radius:999px;background:#eef2ff;color:var(--accent)}
+    footer{padding:12px;text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr; }
+      nav{display:none}
+      .logo{width:40px;height:40px}
+    }
+
+    /* small admin panel styles */
+    .admin-panel{display:flex;flex-direction:column;gap:8px}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid #e6e9ef;background:#fff;font-size:13px}
+    .hidden{display:none}
+    .notif-list{display:flex;flex-direction:column;gap:6px}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">CL</div>
+    <div>
+      <div style="font-weight:700">Campus Lost & Founder</div>
+      <div class="muted" style="font-size:12px">Simple demo UI — frontend only</div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="btn-open-login">Login / Register</button>
+    <button id="btn-open-profile" class="hidden">Profile</button>
+    <button id="btn-open-admin">Admin</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <!-- main column -->
+    <div>
+      <!-- notifications -->
+      <div id="notif-area" class="card" aria-live="polite">
+        <div class="top-controls">
+          <div class="section-title">Notifications</div>
+          <div style="margin-left:auto" class="muted">Visible to logged-in students</div>
+        </div>
+        <div id="notifs" style="margin-top:8px">
+          <div class="notif">No new notifications</div>
+        </div>
+      </div>
+
+      <!-- lost item form -->
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">Report Lost Item</div>
+        <form id="lost-form">
+          <div class="row">
+            <div>
+              <label>Item name</label>
+              <input type="text" id="lost-item-name" required placeholder="e.g. Black Wallet">
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="lost-category">
+                <option>Choose...</option>
+                <option>Wallet</option>
+                <option>Electronics</option>
+                <option>Key</option>
+                <option>Bag</option>
+                <option>Clothing</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Date lost</label>
+              <input type="date" id="lost-date">
+            </div>
+            <div>
+              <label>Time (optional)</label>
+              <input type="time" id="lost-time">
+            </div>
+          </div>
+
+          <label>Location / Details</label>
+          <input type="text" id="lost-location" placeholder="e.g. Library 2nd floor / near entrance">
+
+          <label>Photo (optional)</label>
+          <input type="file" id="lost-photo" accept="image/*">
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" type="submit">Submit Lost Item</button>
+            <button class="btn secondary" type="button" id="btn-clear-lost">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- found item form -->
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">Report Found Item</div>
+        <form id="found-form">
+          <div class="row">
+            <div>
+              <label>Item name</label>
+              <input type="text" id="found-item-name" required placeholder="e.g. Phone">
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="found-category">
+                <option>Choose...</option>
+                <option>Wallet</option>
+                <option>Electronics</option>
+                <option>Key</option>
+                <option>Bag</option>
+                <option>Clothing</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Date found</label>
+              <input type="date" id="found-date">
+            </div>
+            <div>
+              <label>Time (optional)</label>
+              <input type="time" id="found-time">
+            </div>
+          </div>
+
+          <label>Location / Details</label>
+          <input type="text" id="found-location" placeholder="e.g. Canteen table">
+
+          <label>Photo (optional)</label>
+          <input type="file" id="found-photo" accept="image/*">
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" type="submit">Submit Found Item</button>
+            <button class="btn secondary" type="button" id="btn-clear-found">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- items list + search -->
+      <div class="card" style="margin-top:12px">
+        <div class="top-controls">
+          <div class="section-title">Lost & Found Items</div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <input class="pill search" id="q" placeholder="Search name or location">
+            <select id="filter-type" class="pill" style="width:110px">
+              <option value="all">All</option>
+              <option value="lost">Lost</option>
+              <option value="found">Found</option>
+            </select>
+            <select id="filter-cat" class="pill" style="width:140px">
+              <option value="">All categories</option>
+              <option>Wallet</option>
+              <option>Electronics</option>
+              <option>Key</option>
+              <option>Bag</option>
+              <option>Clothing</option>
+              <option>Other</option>
+            </select>
+            <button class="btn secondary" id="btn-refresh">Refresh</button>
+          </div>
+        </div>
+
+        <div id="items" class="items-list" style="margin-top:12px">
+          <div class="muted">No items yet — submit a lost or found item to begin.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- right column -->
+    <aside>
+      <div class="card">
+        <div class="section-title">Quick Profile</div>
+        <div id="profile-area">
+          <div class="muted">Not logged in</div>
+          <div style="margin-top:8px">
+            <button class="btn" id="btn-login">Login / Register</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">Claim / Verify</div>
+        <div class="muted">When a matching lost/found is found, click Claim. Admin must verify to handover.</div>
+        <div id="claim-log" style="margin-top:8px">
+          <div class="muted">No claims yet.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">Admin Panel (demo)</div>
+        <div class="admin-panel">
+          <label class="muted">Admin mode (no auth)</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="btn-admin-verify">Open Verify Queue</button>
+            <button class="btn secondary" id="btn-clear-all">Clear All Data</button>
+          </div>
+          <div id="admin-queue" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Demo UI — front-end only. For a working system you'll add server endpoints to persist users, items, notifications and handle secure verification.
+  </footer>
+</div>
+
+<!-- Login/Register modal (simple) -->
+<div id="login-modal" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="width:420px;background:var(--card);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.12)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700">Login / Register</div>
+      <button id="close-login" style="background:none;border:0;font-size:18px;cursor:pointer">✕</button>
+    </div>
+
+    <div style="margin-top:8px" class="muted">Use any email + roll no. This demo stores users in your browser only.</div>
+
+    <form id="auth-form" style="margin-top:12px;display:grid;gap:8px">
+      <label>Email</label>
+      <input type="email" id="auth-email" placeholder="student@college.edu" required>
+      <label>Roll No</label>
+      <input type="text" id="auth-roll" placeholder="e.g. 2021CS001" required>
+      <label>Password</label>
+      <input type="password" id="auth-pass" placeholder="choose a password" required>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" type="submit">Register / Login</button>
+        <button type="button" id="btn-logout" class="btn secondary hidden">Logout</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Claim modal -->
+<div id="claim-modal" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="width:420px;background:var(--card);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.12)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700">Claim Item</div>
+      <button id="close-claim" style="background:none;border:0;font-size:18px;cursor:pointer">✕</button>
+    </div>
+
+    <div id="claim-body" style="margin-top:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" id="btn-submit-claim">Request Claim (sends to admin)</button>
+      <button class="btn secondary" id="btn-cancel-claim">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Simple front-end script to mimic functionality using localStorage.
+   - Users stored under "cl_users"
+   - Items stored under "cl_items" (type: "lost"/"found")
+   - Notifications stored under "cl_notifs"
+   - Claims stored under "cl_claims"
+   NOTE: Replace with real server calls in production.
+*/
+
+const el = id=>document.getElementById(id);
+
+/* --- storage helpers --- */
+function load(key){ try { return JSON.parse(localStorage.getItem(key) || 'null') } catch(e){ return null } }
+function save(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+
+if(!load('cl_items')) save('cl_items', []);
+if(!load('cl_users')) save('cl_users', []);
+if(!load('cl_notifs')) save('cl_notifs', []);
+if(!load('cl_claims')) save('cl_claims', []);
+
+/* --- auth UI --- */
+let currentUser = null;
+function openLogin(){ el('login-modal').classList.remove('hidden') }
+function closeLogin(){ el('login-modal').classList.add('hidden') }
+el('btn-open-login').addEventListener('click', openLogin);
+el('btn-login').addEventListener('click', openLogin);
+el('close-login').addEventListener('click', closeLogin);
+
+el('auth-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = el('auth-email').value.trim();
+  const roll = el('auth-roll').value.trim();
+  const pass = el('auth-pass').value;
+  if(!email || !roll || !pass) return alert('fill all fields');
+  let users = load('cl_users') || [];
+  let user = users.find(u => u.email===email || u.roll===roll);
+  if(!user){
+    user = {id:Date.now(), email, roll, pass, name:'Student '+roll.slice(-3), created: new Date().toISOString()};
+    users.push(user);
+    save('cl_users', users);
+    alert('Registered and logged in (demo).');
+  } else {
+    if(user.pass !== pass){
+      return alert('Wrong password for this demo user.');
+    }
+  }
+  currentUser = user;
+  closeLogin();
+  refreshUI();
+});
+
+/* logout (demo) */
+el('btn-logout').addEventListener('click', ()=>{
+  currentUser = null;
+  refreshUI();
+});
+
+/* profile open */
+el('btn-open-profile').addEventListener('click', ()=>displayProfile());
+
+function displayProfile(){
+  if(!currentUser){ openLogin(); return; }
+  const area = el('profile-area');
+  area.innerHTML = `
+    <div style="font-weight:700">${currentUser.name}</div>
+    <div class="muted">Email: ${currentUser.email}</div>
+    <div class="muted">Roll: ${currentUser.roll}</div>
+    <div style="margin-top:8px">
+      <button class="btn" id="btn-edit-profile">Edit Profile</button>
+      <button class="btn secondary" id="btn-logout2">Logout</button>
+    </div>
+  `;
+  el('btn-logout2').addEventListener('click', ()=>{ currentUser=null; refreshUI(); });
+  el('btn-edit-profile').addEventListener('click', ()=>{ alert('Edit profile UI not implemented in this simple demo.'); });
+}
+
+/* --- notifications --- */
+function pushNotif(text){
+  let notifs = load('cl_notifs') || [];
+  const n = {id:Date.now(), text, time: new Date().toISOString()};
+  notifs.unshift(n);
+  save('cl_notifs', notifs);
+  renderNotifs();
+}
+function renderNotifs(){
+  const list = load('cl_notifs') || [];
+  const cont = el('notifs');
+  if(!list.length){ cont.innerHTML = '<div class="notif">No new notifications</div>'; return; }
+  cont.innerHTML = '';
+  list.slice(0,5).forEach(n => {
+    const d = document.createElement('div');
+    d.className='notif';
+    d.textContent = `${n.text} — ${new Date(n.time).toLocaleString()}`;
+    cont.appendChild(d);
+  });
+}
+
+/* --- item forms --- */
+function readImageFile(input, cb){
+  const f = input.files && input.files[0];
+  if(!f){ cb(null); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>cb(reader.result);
+  reader.readAsDataURL(f);
+}
+
+el('lost-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  if(!currentUser){ openLogin(); return; }
+  const item = {
+    id: 'i'+Date.now(),
+    type: 'lost',
+    name: el('lost-item-name').value.trim(),
+    category: el('lost-category').value,
+    date: el('lost-date').value || null,
+    time: el('lost-time').value || null,
+    location: el('lost-location').value.trim(),
+    reporter: currentUser.id,
+    reporterName: currentUser.name,
+    created: new Date().toISOString(),
+    photo: null,
+    verified: false
+  };
+  readImageFile(el('lost-photo'), (data)=> {
+    item.photo = data;
+    const items = load('cl_items') || [];
+    items.unshift(item);
+    save('cl_items', items);
+    pushNotif(`New lost item reported: ${item.name}`);
+    renderItems();
+    el('lost-form').reset();
+  });
+});
+
+el('found-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  if(!currentUser){ openLogin(); return; }
+  const item = {
+    id: 'i'+Date.now(),
+    type: 'found',
+    name: el('found-item-name').value.trim(),
+    category: el('found-category').value,
+    date: el('found-date').value || null,
+    time: el('found-time').value || null,
+    location: el('found-location').value.trim(),
+    reporter: currentUser.id,
+    reporterName: currentUser.name,
+    created: new Date().toISOString(),
+    photo: null,
+    verified: false
+  };
+  readImageFile(el('found-photo'), (data)=> {
+    item.photo = data;
+    const items = load('cl_items') || [];
+    items.unshift(item);
+    save('cl_items', items);
+    pushNotif(`New found item reported: ${item.name}`);
+    renderItems();
+    el('found-form').reset();
+  });
+});
+
+/* clear buttons */
+el('btn-clear-lost').addEventListener('click', ()=>el('lost-form').reset());
+el('btn-clear-found').addEventListener('click', ()=>el('found-form').reset());
+
+/* --- render list / search / filters --- */
+function matchesFilter(item, q, type, cat){
+  if(type && type!=='all' && item.type !== type) return false;
+  if(cat && cat !== '' && item.category !== cat) return false;
+  if(q){
+    const s = q.toLowerCase();
+    if(!(item.name.toLowerCase().includes(s) || (item.location||'').toLowerCase().includes(s) || (item.category||'').toLowerCase().includes(s))) return false;
+  }
+  return true;
+}
+
+function renderItems(){
+  const items = load('cl_items') || [];
+  const q = el('q').value.trim();
+  const type = el('filter-type').value;
+  const cat = el('filter-cat').value;
+  const container = el('items');
+  const filtered = items.filter(it => matchesFilter(it, q, type, cat));
+  if(!filtered.length){ container.innerHTML = '<div class="muted">No items matching filters.</div>'; return; }
+  container.innerHTML = '';
+  filtered.forEach(it=>{
+    const node = document.createElement('div');
+    node.className='item';
+    node.innerHTML = `
+      <div class="thumb">${ it.photo ? '<img src="'+it.photo+'" style="width:100%;height:100%;object-fit:cover">' : (it.category||'').slice(0,1) }</div>
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="font-weight:700">${it.name}</div>
+          <div class="badge">${it.type.toUpperCase()}</div>
+          <div style="margin-left:auto" class="muted">${new Date(it.created).toLocaleString()}</div>
+        </div>
+        <div class="meta">
+          <small>Category: ${it.category || '—'}</small>
+          <small>Location: ${it.location || '—'}</small>
+          <small>Reporter: ${it.reporterName || 'unknown'}</small>
+          <small>Status: ${it.verified ? '<span style="color:var(--success)">Verified</span>' : '<span style="color:var(--muted)">Unverified</span>'}</small>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <button class="btn" data-id="${it.id}" data-act="view">View</button>
+        <button class="btn secondary" data-id="${it.id}" data-act="claim">Claim</button>
+      </div>
+    `;
+    container.appendChild(node);
+  });
+}
+
+/* view / claim click handlers */
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  if(act === 'view'){
+    const items = load('cl_items') || [];
+    const it = items.find(x=>x.id===id);
+    if(!it) return;
+    alert(`Item: ${it.name}\nType: ${it.type}\nCategory: ${it.category}\nLocation: ${it.location}\nReporter: ${it.reporterName}`);
+  } else if(act === 'claim'){
+    if(!currentUser){ openLogin(); return; }
+    openClaimModal(id);
+  }
+});
+
+/* claim modal logic */
+function openClaimModal(itemId){
+  const items = load('cl_items') || [];
+  const it = items.find(x=>x.id===itemId);
+  if(!it) return;
+  el('claim-body').innerHTML = `
+    <div><strong>${it.name}</strong> (${it.type})</div>
+    <div class="muted">Location: ${it.location}</div>
+    <div style="margin-top:8px"><label>Message to admin (why this is yours)</label><textarea id="claim-msg" placeholder="Provide details to help verify"></textarea></div>
+  `;
+  el('claim-modal').classList.remove('hidden');
+  el('btn-submit-claim').onclick = ()=>submitClaim(itemId);
+  el('btn-cancel-claim').onclick = closeClaimModal;
+  el('close-claim').onclick = closeClaimModal;
+}
+function closeClaimModal(){ el('claim-modal').classList.add('hidden'); }
+
+function submitClaim(itemId){
+  const msg = el('claim-msg').value.trim();
+  const claims = load('cl_claims') || [];
+  const c = {id: Date.now(), itemId, userId: currentUser.id, userName: currentUser.name, msg, time: new Date().toISOString(), resolved:false};
+  claims.unshift(c);
+  save('cl_claims', claims);
+  pushNotif(`Claim submitted by ${currentUser.name} for item ${itemId}`);
+  renderClaimsLog();
+  closeClaimModal();
+}
+
+/* render claims log in right column */
+function renderClaimsLog(){
+  const claims = load('cl_claims') || [];
+  const elc = el('claim-log');
+  if(!claims.length){ elc.innerHTML = '<div class="muted">No claims yet.</div>'; return; }
+  elc.innerHTML = '';
+  claims.forEach(c=>{
+    const d = document.createElement('div');
+    d.className='card';
+    d.style.marginBottom='8px';
+    d.innerHTML = `<div style="font-weight:700">${c.userName} — ${new Date(c.time).toLocaleString()}</div>
+      <div class="muted">Item: ${c.itemId}</div>
+      <div style="margin-top:6px">${c.msg || '<span class="muted">No message provided</span>'}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" data-claim="${c.id}" data-act="admin-approve">Approve (Admin)</button>
+        <button class="btn secondary" data-claim="${c.id}" data-act="admin-reject">Reject</button>
+      </div>`;
+    elc.appendChild(d);
+  });
+}
+
+/* Admin panel actions */
+el('btn-admin-verify').addEventListener('click', ()=>openAdminQueue());
+function openAdminQueue(){
+  const q = load('cl_claims') || [];
+  const admin = el('admin-queue');
+  if(!q.length){ admin.innerHTML = '<div class="muted">No pending claims.</div>'; return; }
+  admin.innerHTML = '';
+  q.forEach(cl=>{
+    if(cl.resolved) return;
+    const node = document.createElement('div');
+    node.className='card';
+    node.style.marginBottom='8px';
+    const item = (load('cl_items')||[]).find(i=>i.id===cl.itemId) || {};
+    node.innerHTML = `<div style="font-weight:700">${cl.userName} claims ${item.name || cl.itemId}</div>
+      <div class="muted">Message: ${cl.msg || '—'}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" data-claim="${cl.id}" data-act="approve">Verify & Approve</button>
+        <button class="btn secondary" data-claim="${cl.id}" data-act="reject">Reject</button>
+      </div>`;
+    admin.appendChild(node);
+  });
+}
+
+/* admin buttons global handler */
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const act = btn.dataset.act;
+  if(act === 'approve' || act === 'admin-approve'){
+    const claimId = btn.dataset.claim;
+    handleAdminApprove(claimId);
+  } else if(act === 'reject' || act === 'admin-reject'){
+    const claimId = btn.dataset.claim;
+    handleAdminReject(claimId);
+  }
+});
+
+function handleAdminApprove(claimId){
+  const claims = load('cl_claims') || [];
+  const claim = claims.find(c=>String(c.id)===String(claimId));
+  if(!claim) return alert('Claim not found');
+  // mark claim resolved and item verified
+  claim.resolved = true;
+  claim.resolution = 'approved';
+  const items = load('cl_items') || [];
+  const it = items.find(i=>i.id===claim.itemId);
+  if(it){ it.verified = true; save('cl_items', items); }
+  save('cl_claims', claims);
+  pushNotif(`Admin approved claim for item ${claim.itemId}`);
+  renderClaimsLog();
+  renderItems();
+  openAdminQueue();
+}
+
+function handleAdminReject(claimId){
+  const claims = load('cl_claims') || [];
+  const claim = claims.find(c=>String(c.id)===String(claimId));
+  if(!claim) return alert('Claim not found');
+  claim.resolved = true;
+  claim.resolution = 'rejected';
+  save('cl_claims', claims);
+  pushNotif(`Admin rejected a claim for item ${claim.itemId}`);
+  renderClaimsLog();
+  openAdminQueue();
+}
+
+/* refresh button & filters */
+el('btn-refresh').addEventListener('click', renderItems);
+el('q').addEventListener('input', renderItems);
+el('filter-type').addEventListener('change', renderItems);
+el('filter-cat').addEventListener('change', renderItems);
+
+/* initial render + UI updates */
+function refreshUI(){
+  renderNotifs();
+  renderItems();
+  renderClaimsLog();
+
+  if(currentUser){
+    el('btn-open-profile').classList.remove('hidden');
+    el('btn-login').classList.add('hidden');
+    el('btn-open-login').textContent = 'Logged in';
+    displayProfile();
+  } else {
+    el('btn-open-profile').classList.add('hidden');
+    el('btn-login').classList.remove('hidden');
+    el('btn-open-login').textContent = 'Login / Register';
+    el('profile-area').innerHTML = '<div class="muted">Not logged in</div><div style="margin-top:8px"><button class="btn" id="btn-login2">Login / Register</button></div>';
+    setTimeout(()=>{ const b = document.getElementById('btn-login2'); if(b) b.addEventListener('click', openLogin); }, 50);
+  }
+}
+
+/* clear all data (for demo) */
+el('btn-clear-all').addEventListener('click', ()=>{
+  if(!confirm('Clear all demo data in this browser?')) return;
+  localStorage.removeItem('cl_items');
+  localStorage.removeItem('cl_notifs');
+  localStorage.removeItem('cl_claims');
+  localStorage.removeItem('cl_users');
+  save('cl_items', []); save('cl_notifs', []); save('cl_claims', []); save('cl_users', []);
+  currentUser = null;
+  refreshUI();
+});
+
+/* initialize */
+renderNotifs();
+renderItems();
+renderClaimsLog();
+
+</script>
+
+</body>
+</html>
